@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space de Coquita - Perfil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Fredoka:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-brown: #3a2820;
+            --medium-brown: #5c4135;
+            --cream: #f2e8d5;
+            --accent-tan: #b08d75;
+            --romantic-pink: #ff85a1;
+        }
+
+        body {
+            background-color: var(--dark-brown);
+            font-family: 'Quicksand', sans-serif;
+            color: var(--cream);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .bg-pattern {
+            background-image: linear-gradient(rgba(58, 40, 32, 0.9), rgba(58, 40, 32, 0.9)), 
+                              url('https://images.unsplash.com/photo-1514894780063-587ff3f215b5?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        .polaroid-container {
+            position: relative;
+            transform: rotate(5deg);
+            transition: transform 0.3s ease;
+        }
+
+        .polaroid-container:hover {
+            transform: rotate(2deg) scale(1.02);
+        }
+
+        .white-bar-buttons {
+            position: absolute;
+            bottom: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1.5rem;
+            z-index: 20;
+        }
+
+        .heart-btn {
+            width: 50px;
+            height: 50px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .heart-btn:hover {
+            transform: scale(1.1);
+            background-color: var(--cream);
+        }
+
+        .heart-btn svg {
+            fill: var(--accent-tan);
+            width: 24px;
+            height: 24px;
+        }
+
+        .profile-card {
+            background: rgba(92, 65, 53, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(242, 232, 213, 0.1);
+        }
+
+        /* Modal para imágenes */
+        #photo-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        #photo-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 95%;
+            width: 800px;
+            text-align: center;
+        }
+
+        #photo-modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: var(--cream);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(242, 232, 213, 0.5);
+        }
+
+        .modal-image {
+            border: 6px solid white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-height: 70vh;
+            margin: 0 auto;
+            object-fit: contain;
+        }
+
+        /* Animación Romántica */
+        @keyframes romanticPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 133, 161, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255, 133, 161, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 133, 161, 0); }
+        }
+
+        .romantic-active {
+            animation: romanticPulse 2s infinite;
+            background-color: rgba(255, 133, 161, 0.2) !important;
+            border: 1px solid var(--romantic-pink) !important;
+        }
+
+        .romantic-active span:first-child {
+            color: var(--romantic-pink);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .floating-heart {
+            position: absolute;
+            color: var(--cream);
+            opacity: 0.6;
+            animation: float 6s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen flex flex-col items-center py-10 px-4">
+
+    <!-- Modal Dinámico (Solo imágenes) -->
+    <div id="photo-modal" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h2 id="modal-title" class="modal-title"></h2>
+            <img id="modal-img" src="" alt="Recuerdo" class="modal-image">
+            <p class="mt-4 text-cream/70 text-xs text-center">Toca fuera para cerrar</p>
+        </div>
+    </div>
+
+    <!-- Decoración -->
+    <div class="floating-heart text-4xl" style="top: 10%; left: 5%;">♥</div>
+    <div class="floating-heart text-2xl" style="top: 70%; right: 10%; animation-delay: 2s;">♥</div>
+
+    <header class="text-center mb-12">
+        <h2 class="text-xl tracking-[0.3em] uppercase opacity-70 mb-2">Space de</h2>
+        <h1 class="text-6xl md:text-8xl font-bold tracking-tighter" style="color: var(--cream);">COQUITA</h1>
+    </header>
+
+    <main class="w-full max-w-5xl grid md:grid-cols-2 gap-12 items-center">
+        
+        <!-- Sección Polaroid -->
+        <div class="flex justify-center">
+            <div class="polaroid-container w-full max-w-sm bg-white p-4 pb-24 shadow-2xl rounded-sm">
+                <div class="overflow-hidden aspect-[4/5] bg-gray-200">
+                    <img src="https://xatimg.com/image/fg5PNvUJKC3y.jpg" 
+                         alt="Coquita Profile" 
+                         class="w-full h-full object-cover">
+                </div>
+                
+                <div class="white-bar-buttons">
+                    <button class="heart-btn" onclick="openModal('Mi pato y yo ♡', 'https://xatimg.com/image/LzhDHmlMmT9G.jpg')" aria-label="Ver Pato">
+                        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                    <button class="heart-btn" onclick="openModal('', 'https://xatimg.com/image/zyqXr0yhCaCi.png')" aria-label="Ver Recuerdo">
+                        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                    <button class="heart-btn" onclick="openModal('', 'https://xatimg.com/image/5s9mgeykvOyW.png')" aria-label="Ver Imagen Nueva">
+                        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información -->
+        <div class="profile-card p-8 space-y-6 text-center">
+            <section>
+                <p class="text-2xl leading-relaxed opacity-90">
+                    𝙸 𝙳 𝙸 𝙻 𝙸 𝙾<br>
+                    <span class="text-lg opacity-80">~❀</span>
+                </p>
+            </section>
+
+            <section class="grid grid-cols-2 gap-4">
+                <!-- Botón de Video -->
+                <a href="https://youtu.be/KhZgGYrBKsw?si=mvW3vOlzVWRJ7-Xg" target="_blank" 
+                   class="p-4 bg-white/5 rounded-xl text-center flex items-center justify-center cursor-pointer group transition-all hover:bg-white/10" 
+                   aria-label="Ir al video">
+                    <svg class="w-12 h-12 text-white fill-current opacity-70 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </a>
+                
+                <!-- Botón Dinámico de Días -->
+                <div id="date-card" class="p-4 bg-white/5 rounded-xl text-center flex flex-col justify-center transition-all">
+                    <span id="days-passed" class="block text-2xl font-bold">...</span>
+                    <span id="countdown-text" class="text-[10px] uppercase opacity-60">Calculando...</span>
+                </div>
+            </section>
+
+            <nav class="space-y-3 pt-4">
+                <a href="https://xat.com/wanderful" target="_blank" class="block w-full py-3 bg-white text-[#3a2820] text-center font-bold rounded-full hover:bg-[#f2e8d5] transition-colors">
+                    Wanderful
+                </a>
+                <a href="https://xat.me/xTakis" target="_blank" class="block w-full py-3 border border-white/40 text-center font-bold rounded-full hover:bg-white/10 transition-colors">
+                    Mi amor bonito ♡
+                </a>
+            </nav>
+        </div>
+
+    </main>
+
+    <footer class="mt-20 opacity-40 text-sm text-center">
+        <!-- Créditos actualizados -->
+        <p class="font-bold">Te amo mi amor</p>
+        <p class="mt-1">Tu Takito ♡</p>
+    </footer>
+
+    <script>
+        // Función para los Modales de Imagen
+        function openModal(title, source) {
+            const modal = document.getElementById('photo-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalImg = document.getElementById('modal-img');
+            
+            if (title === '') {
+                modalTitle.style.display = 'none';
+            } else {
+                modalTitle.style.display = 'block';
+                modalTitle.innerText = title;
+            }
+            
+            modalImg.src = source;
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.add('active');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('photo-modal');
+            modal.classList.remove('active');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 400);
+        }
+
+        // Lógica de fechas
+        function updateDateCounters() {
+            const startDate = new Date('2023-03-03T00:00:00');
+            const today = new Date();
+            
+            // 1. Días transcurridos totales
+            const timeDiff = today - startDate;
+            const daysPassed = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+            document.getElementById('days-passed').innerText = daysPassed + " Días";
+
+            // 2. Cuenta regresiva al próximo día 3
+            let next3rd = new Date(today.getFullYear(), today.getMonth(), 3);
+            
+            // Si ya pasó el 3 de este mes, apuntar al 3 del próximo mes
+            if (today.getDate() > 3) {
+                next3rd.setMonth(next3rd.getMonth() + 1);
+            }
+
+            const diffTo3rd = next3rd - today;
+            const daysTo3rd = Math.ceil(diffTo3rd / (1000 * 60 * 60 * 24));
+            
+            const countdownEl = document.getElementById('countdown-text');
+            const cardEl = document.getElementById('date-card');
+
+            if (today.getDate() === 3) {
+                countdownEl.innerText = "¡Hoy es el día 03! ♥";
+                cardEl.classList.add('romantic-active');
+            } else {
+                countdownEl.innerText = `Faltan ${daysTo3rd} días para el 03`;
+                cardEl.classList.remove('romantic-active');
+            }
+        }
+
+        // Inicializar
+        updateDateCounters();
+    </script>
+
+</body>
+</html>
